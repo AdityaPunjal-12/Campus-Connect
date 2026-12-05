@@ -12,6 +12,11 @@ const roles = [
   { id: "organizer", label: "Organizer", view: "studio" },
   { id: "admin", label: "Admin", view: "reports" },
 ];
+const roleViews = {
+  student: ["discover", "mine"],
+  organizer: ["discover", "studio"],
+  admin: ["discover", "reports"],
+};
 
 async function api(path, options = {}) {
   const response = await fetch(`${API_BASE}${path}`, {
@@ -219,6 +224,7 @@ function App() {
       .filter(Boolean).some((value) => String(value).toLowerCase().includes(query)));
   }, [events, search]);
   const artworkByEvent = useMemo(() => assignEventPhotos(events), [events]);
+  const visibleViews = views.filter((view) => roleViews[role]?.includes(view.id));
 
   function saveUserId(value) {
     const cleaned = value.trim();
@@ -338,21 +344,23 @@ function App() {
           <span>campus<span className="brand-light">loop</span></span>
         </a>
         <nav className="main-nav" aria-label="Main navigation">
-          {views.map((view) => <button key={view.id} className={`nav-link ${activeView === view.id ? "active" : ""}`} onClick={() => setActiveView(view.id)}>
+          {visibleViews.map((view) => <button key={view.id} className={`nav-link ${activeView === view.id ? "active" : ""}`} aria-current={activeView === view.id ? "page" : undefined} onClick={() => setActiveView(view.id)}>
             <span aria-hidden="true">{view.icon}</span>{view.label}
           </button>)}
         </nav>
-        <label className="role-select-wrap">
-          <span>Continue as</span>
-          <select className="role-select" value={role} onChange={(e) => changeRole(e.target.value)} aria-label="Choose your role">
-            {roles.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
-          </select>
-        </label>
-        <button className={`id-chip ${userId ? "has-id" : ""}`} onClick={() => { setUserDraft(userId); setShowUserDialog(true); }}>
-          <span className="id-icon" aria-hidden="true">◎</span>
-          <span>{userId ? `${userId.slice(0, 8)}…` : "Set your user ID"}</span>
-          <span aria-hidden="true">⌄</span>
-        </button>
+        <div className="topbar-actions">
+          <label className="role-select-wrap">
+            <span>Role</span>
+            <select className="role-select" value={role} onChange={(e) => changeRole(e.target.value)} aria-label="Choose your role">
+              {roles.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+            </select>
+          </label>
+          <button className={`id-chip ${userId ? "has-id" : ""}`} onClick={() => { setUserDraft(userId); setShowUserDialog(true); }}>
+            <span className="id-icon" aria-hidden="true">◎</span>
+            <span>{userId ? `${userId.slice(0, 8)}…` : "Set your user ID"}</span>
+            <span aria-hidden="true">⌄</span>
+          </button>
+        </div>
       </header>
 
       <main className="page-wrap">

@@ -14,3 +14,17 @@
 .event-art{isolation:isolate}
 .art-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;filter:saturate(1.04) contrast(.98)}
 .art-photo-wash{position:absolute;inset:0;background:linear-gradient(115deg,rgba(13,58,47,.06),rgba(242,239,221,.02) 65%,rgba(13,58,47,.08)),linear-gradient(0deg,rgba(12,44,36,.13),transparent 48%)}
+
+.topbar{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;grid-template-areas:"brand nav actions";gap:24px;height:76px;padding:0 clamp(20px,5vw,76px)}
+.brand{grid-area:brand}
+.main-nav{grid-area:nav;justify-self:center;height:auto;padding:4px;gap:3px;border:1px solid #e2e8e2;border-radius:999px;background:#eef2ee}
+.nav-link{padding:9px 16px;border-radius:999px;font-size:12px;white-space:nowrap}
+.nav-link:hover{background:#e3ebe4;color:var(--green)}
+.nav-link.active{background:white;color:var(--green);box-shadow:0 1px 4px #1d38220d}
+.topbar-actions{grid-area:actions;display:flex;align-items:center;gap:9px}
+.role-select-wrap{gap:7px;padding:4px 5px 4px 11px;border:1px solid var(--line);border-radius:999px;background:white;color:#68756f;font-size:10px}
+.role-select{padding:8px 27px 8px 11px;border:0;background-color:#f3f6f3;background-position:calc(100% - 12px) 12px,calc(100% - 8px) 12px}
+.id-chip{padding:8px 12px;font-size:10px}
+.id-chip:focus-visible,.nav-link:focus-visible,.role-select:focus-visible{outline:2px solid #6a9280;outline-offset:2px}
+@media(max-width:1050px){.topbar{grid-template-columns:minmax(0,1fr) max-content;grid-template-areas:"brand actions" "nav nav";height:auto;min-height:76px;padding:11px 22px;gap:10px 16px}.main-nav{justify-self:start}.topbar-actions{justify-self:end}}
+@media(max-width:640px){.topbar{min-height:0;padding:10px 15px;gap:9px 8px}.brand{font-size:18px}.brand-mark{width:31px;height:31px}.topbar-actions{gap:6px}.role-select-wrap{padding:4px}.role-select-wrap>span{display:none}.role-select{min-width:103px;padding:7px 24px 7px 9px;background-position:calc(100% - 11px) 11px,calc(100% - 7px) 11px}.id-chip{gap:6px;padding:7px 8px;font-size:9px}.id-chip span:nth-child(2){max-width:95px;overflow:hidden;text-overflow:ellipsis}.main-nav{width:100%;overflow-x:auto;justify-content:flex-start;padding:3px}.nav-link{padding:8px 12px;font-size:10px}.nav-link>span{display:inline}}
