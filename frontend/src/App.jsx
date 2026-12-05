@@ -34,24 +34,77 @@ function capacityText(event) {
   return Number.isFinite(event.capacity) ? `${event.capacity} spots` : "Capacity not listed";
 }
 
-function EventArtwork({ index = 0, large = false }) {
-  const symbols = ["✳", "◒", "✺", "⌁", "✷"];
+const EVENT_IMAGE_BY_TITLE = {
+  "python workshop": "/event-images/youth-code-team.jpg",
+  "ai workshop": "/event-images/youth-creative-tech.jpg",
+  "machine learning": "/event-images/tech-13.jpg",
+  "data science": "/event-images/tech-14.jpg",
+  "generative ai": "/event-images/tech-15.jpg",
+  "demo: python backend workshop": "/event-images/tech-03.jpg",
+  "demo: api design masterclass (full)": "/event-images/tech-25.jpg",
+  "demo: cloud computing meetup": "/event-images/tech-31.jpg",
+  "demo: database fundamentals (closed)": "/event-images/tech-05.jpg",
+  "demo: introduction to machine learning": "/event-images/tech-18.jpg",
+  "demo: react frontend bootcamp": "/event-images/tech-04.jpg",
+  "demo: docker for developers": "/event-images/tech-09.jpg",
+  "demo: data analytics with python": "/event-images/tech-12.jpg",
+  "demo: cybersecurity essentials": "/event-images/tech-02.jpg",
+  "demo: building rest apis with flask": "/event-images/tech-06.jpg",
+  "demo: git and github collaboration": "/event-images/youth-campus.jpg",
+  "demo: sql query optimization": "/event-images/tech-01.jpg",
+  "demo: generative ai hackathon": "/event-images/tech-24.jpg",
+  "demo: kubernetes getting started": "/event-images/tech-10.jpg",
+  "demo: ui and ux design studio": "/event-images/tech-20.jpg",
+  "demo: javascript deep dive": "/event-images/tech-21.jpg",
+  "demo: aws cloud foundations": "/event-images/tech-27.jpg",
+  "demo: agile project management": "/event-images/tech-30.jpg",
+  "demo: mobile app development": "/event-images/tech-16.jpg",
+  "demo: data engineering pipelines": "/event-images/tech-08.jpg",
+  "demo: testing python applications": "/event-images/tech-22.jpg",
+  "demo: networking fundamentals": "/event-images/tech-11.jpg",
+  "demo: devops automation lab": "/event-images/tech-28.jpg",
+  "demo: product management meetup": "/event-images/tech-19.jpg",
+  "demo: computer vision workshop": "/event-images/tech-26.jpg",
+  "demo: serverless application design": "/event-images/tech-07.jpg",
+  "demo: system design interview practice": "/event-images/tech-23.jpg",
+  "demo: open source contributors meetup": "/event-images/tech-29.jpg",
+  "demo: business intelligence dashboard lab": "/event-images/tech-17.jpg",
+  "demo: career growth in technology": "/event-images/youth-career.jpg",
+};
+const EVENT_PHOTO_POOL = [...new Set(Object.values(EVENT_IMAGE_BY_TITLE))];
+
+function assignEventPhotos(events) {
+  const used = new Set();
+  const assignments = new Map();
+  events.forEach((event) => {
+    const title = String(event.title || "").trim().toLowerCase();
+    const mappedPhoto = EVENT_IMAGE_BY_TITLE[title];
+    const photo = mappedPhoto && !used.has(mappedPhoto)
+      ? mappedPhoto
+      : EVENT_PHOTO_POOL.find((src) => !used.has(src));
+    if (photo) {
+      assignments.set(event.id, photo);
+      used.add(photo);
+    }
+  });
+  return assignments;
+}
+
+function EventArtwork({ index = 0, src, large = false }) {
   return (
     <div className={`event-art art-${index % 5}${large ? " art-large" : ""}`} aria-hidden="true">
-      <span className="art-orbit orbit-one" />
-      <span className="art-orbit orbit-two" />
-      <span className="art-symbol">{symbols[index % symbols.length]}</span>
-      <span className="art-caption">CAMPUS / {String(index + 1).padStart(2, "0")}</span>
+      {src && <img className="art-photo" src={src} alt="" loading="lazy" />}
+      <span className="art-photo-wash" />
     </div>
   );
 }
 
-function EventCard({ event, index, attendeeCount, onOpen, onRegister, busy }) {
+function EventCard({ event, image, index, attendeeCount, onOpen, onRegister, busy }) {
   const status = String(event.status || "listed");
   return (
     <article className="event-card">
       <button className="art-button" onClick={() => onOpen(event)} aria-label={`View ${event.title}`}>
-        <EventArtwork index={index} />
+        <EventArtwork index={index} src={image} />
       </button>
       <div className="event-card-body">
         <div className="card-eyebrow">
@@ -79,13 +132,13 @@ function EventCard({ event, index, attendeeCount, onOpen, onRegister, busy }) {
   );
 }
 
-function EventDialog({ event, onClose, onShowAttendees, onRegister, attendees, attendeeBusy, busy }) {
+function EventDialog({ event, image, onClose, onShowAttendees, onRegister, attendees, attendeeBusy, busy }) {
   if (!event) return null;
   return (
     <div className="dialog-backdrop" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <section className="event-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
         <button className="icon-button dialog-close" onClick={onClose} aria-label="Close event details">×</button>
-        <EventArtwork index={2} large />
+        <EventArtwork index={2} src={image} large />
         <div className="dialog-content">
           <div className="card-eyebrow"><span className="status-dot is-open" />{event.status || "Event"}<span className="eyebrow-divider">·</span>{capacityText(event)}</div>
           <h2 id="dialog-title">{event.title || "Untitled campus event"}</h2>
@@ -165,6 +218,7 @@ function App() {
     return events.filter((event) => [event.title, event.status, event.organizer_id, event.id]
       .filter(Boolean).some((value) => String(value).toLowerCase().includes(query)));
   }, [events, search]);
+  const artworkByEvent = useMemo(() => assignEventPhotos(events), [events]);
 
   function saveUserId(value) {
     const cleaned = value.trim();
@@ -344,7 +398,7 @@ function App() {
               {registrations.length ? registrations.map((registration, index) => {
                 const event = events.find((item) => item.id === registration.event_id);
                 return <article className="event-card registration-card" key={registration.id || registration.event_id}>
-                  <EventArtwork index={index} />
+                  <EventArtwork index={index} src={artworkByEvent.get(event?.id)} />
                   <div className="event-card-body"><div className="card-eyebrow"><span className="status-dot is-open" />REGISTERED</div>
                     <h3>{event?.title || `Event ${String(registration.event_id).slice(0, 8)}…`}</h3>
                     <p className="event-organizer">{registration.created_at ? `Joined ${new Date(registration.created_at).toLocaleDateString()}` : "Campus event"}</p>
@@ -367,7 +421,7 @@ function App() {
             {activeView === "studio" && userId && <p className="studio-match-note">Showing events with organizer ID <code>{userId}</code></p>}
             <section className="event-grid">
               {(activeView === "studio" && userId ? hostedEvents.filter((event) => filteredEvents.includes(event)) : filteredEvents).map((event, index) => (
-                <EventCard key={event.id} event={event} index={index} attendeeCount={attendeeCounts[event.id]} onOpen={openEvent} onRegister={register} busy={busyEvent === event.id} />
+                <EventCard key={event.id} event={event} image={artworkByEvent.get(event.id)} index={index} attendeeCount={attendeeCounts[event.id]} onOpen={openEvent} onRegister={register} busy={busyEvent === event.id} />
               ))}
               {!filteredEvents.length && <section className="empty-state"><span className="empty-mark">✳</span><h3>Nothing on the calendar just yet.</h3><p>Try another search, or check back soon to see what’s happening.</p><button className="button button-quiet" onClick={loadEvents}>Refresh events ↻</button></section>}
               {activeView === "studio" && userId && hostedEvents.length === 0 && <section className="empty-state"><span className="empty-mark">↗</span><h3>No events found for this organizer ID.</h3><p>Organizer IDs are matched against the public events list. You can still browse all events in Discover.</p><button className="button button-quiet" onClick={() => setActiveView("discover")}>Browse all events</button></section>}
@@ -378,7 +432,7 @@ function App() {
         <footer className="page-footer"><span>CampusLoop <span className="footer-dot">·</span> Made for finding your people.</span><span>Live data from Campus Connect</span></footer>
       </main>
 
-      {selected && <EventDialog event={selected} onClose={() => { setSelected(null); setAttendees(null); }} onShowAttendees={showAttendees} onRegister={register} attendees={attendees} attendeeBusy={attendeeBusy} busy={busyEvent === selected.id} />}
+      {selected && <EventDialog event={selected} image={artworkByEvent.get(selected.id)} onClose={() => { setSelected(null); setAttendees(null); }} onShowAttendees={showAttendees} onRegister={register} attendees={attendees} attendeeBusy={attendeeBusy} busy={busyEvent === selected.id} />}
       {showUserDialog && <div className="dialog-backdrop" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && setShowUserDialog(false)}>
         <section className="user-dialog" role="dialog" aria-modal="true" aria-labelledby="user-dialog-title">
           <button className="icon-button dialog-close" onClick={() => setShowUserDialog(false)} aria-label="Close">×</button>
