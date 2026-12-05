@@ -28,3 +28,13 @@
 .id-chip:focus-visible,.nav-link:focus-visible,.role-select:focus-visible{outline:2px solid #6a9280;outline-offset:2px}
 @media(max-width:1050px){.topbar{grid-template-columns:minmax(0,1fr) max-content;grid-template-areas:"brand actions" "nav nav";height:auto;min-height:76px;padding:11px 22px;gap:10px 16px}.main-nav{justify-self:start}.topbar-actions{justify-self:end}}
 @media(max-width:640px){.topbar{min-height:0;padding:10px 15px;gap:9px 8px}.brand{font-size:18px}.brand-mark{width:31px;height:31px}.topbar-actions{gap:6px}.role-select-wrap{padding:4px}.role-select-wrap>span{display:none}.role-select{min-width:103px;padding:7px 24px 7px 9px;background-position:calc(100% - 11px) 11px,calc(100% - 7px) 11px}.id-chip{gap:6px;padding:7px 8px;font-size:9px}.id-chip span:nth-child(2){max-width:95px;overflow:hidden;text-overflow:ellipsis}.main-nav{width:100%;overflow-x:auto;justify-content:flex-start;padding:3px}.nav-link{padding:8px 12px;font-size:10px}.nav-link>span{display:inline}}
+
+.role-select-wrap{position:relative;display:grid;grid-template-columns:1fr;align-items:start;gap:2px;min-width:120px;padding:6px 31px 6px 11px;border:1px solid #d4e0d7;border-radius:13px;background:linear-gradient(135deg,#f1f6f1,#fff 75%);box-shadow:0 2px 7px #173c210a;transition:border-color .16s,box-shadow .16s,transform .16s}
+.role-select-wrap:hover{border-color:#a9c0af;box-shadow:0 3px 10px #173c2112;transform:translateY(-1px)}
+.role-select-wrap:focus-within{border-color:#6c9881;box-shadow:0 0 0 3px #064b3d16}
+.role-select-wrap::after{content:"";position:absolute;right:13px;top:18px;width:7px;height:7px;border-right:1.5px solid #527062;border-bottom:1.5px solid #527062;transform:rotate(45deg);pointer-events:none}
+.role-select-label{color:#89968e;font:600 8px/1 var(--mono);letter-spacing:1px;text-transform:uppercase}
+.role-select{width:100%;min-width:0;padding:1px 0 0;border:0;border-radius:0;background:none;color:var(--green);font:600 12px/1.25 var(--display);letter-spacing:.1px}
+.role-select:focus-visible{outline:0}
+@media(max-width:640px){.role-select-wrap{display:flex;align-items:center;justify-content:center;min-width:0;padding:7px 27px 7px 9px;border-radius:999px}.role-select-wrap>span{display:none}.role-select-wrap::after{top:50%;margin-top:-4px}.role-select{width:auto;min-width:82px;font:600 10px/1.2 "Radio Canada Big",sans-serif}.role-select:focus-visible{outline:0}}
+@media(max-width:380px){.role-select{min-width:72px}.id-chip span:nth-child(2){max-width:58px}}

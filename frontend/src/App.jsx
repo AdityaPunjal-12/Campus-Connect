@@ -350,7 +350,7 @@ function App() {
         </nav>
         <div className="topbar-actions">
           <label className="role-select-wrap">
-            <span>Role</span>
+            <span className="role-select-label">Role</span>
             <select className="role-select" value={role} onChange={(e) => changeRole(e.target.value)} aria-label="Choose your role">
               {roles.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
             </select>
